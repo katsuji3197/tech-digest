@@ -142,5 +142,14 @@ a.yt:hover::after,a.yt:focus-visible::after{background:#ff0000}
   .meta>:has(+.sep){margin-right:12px}
 }
 
+/* issue-to-issue nav (quieter than in-issue pager; 44px tap target) */
+.issue-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:36px 0 0;padding-top:28px;border-top:1px solid var(--border)}
+.issue-nav a{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:13.5px;line-height:1.5}
+.issue-nav a:hover{color:var(--fg);background:var(--code)}
+.issue-nav small{display:block;color:var(--faint);font-size:11.5px;margin-bottom:2px;letter-spacing:.06em}
+.issue-nav .next{text-align:right}
+.issue-nav .next small{text-align:right}
+@media (max-width:600px){.issue-nav{grid-template-columns:1fr}.issue-nav .next,.issue-nav .next small{text-align:left}}
+
 /* <picture> はボックスを作らず、既存の img / .thumb レイアウトを維持する */
 picture{display:contents}
