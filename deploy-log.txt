@@ -38,3 +38,5 @@ dpl_G51mc5wNoMtxp2q4V7qcEzog99Cz 2026-11-21 2026-11-21 09:32:21 JST
 dpl_DnvtbShAuybFQehFutL4NpRiVUdf 2026-12-02-extra-amazon-ergo 2026-12-02 08:17:51 JST
 dpl_BRTfC5tRnYcow6re8a9kUqF8pGBD 2026-12-03-extra-pqc-warning 2026-12-03 18:19:04 JST
 dpl_t31voiq2RNiUW8T6Ext2LgZbku8i 2026-12-05 2026-12-05 09:29:54 JST
+dpl_59w9iSGfPLpttZAAeHXbxYU6asov 2026-12-06-extra-exotic-four-spheres+2026-12-06-extra-ai-crypto-statement 2026-12-06 08:24:10 JST
+dpl_5zxrmZ7RE1kumAUUu1ouCxnxfvys pr-2-calendar-view 2026-12-07 09:14:11 JST
