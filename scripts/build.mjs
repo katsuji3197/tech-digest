@@ -113,7 +113,7 @@ function cjkBold(md) {
 }
 const textLen = (html) => html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
 
-function layout({ title, desc, body, ogImage, wide }) {
+function layout({ title, desc, body, ogImage, wide, head = '' }) {
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -127,7 +127,7 @@ function layout({ title, desc, body, ogImage, wide }) {
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : ''}
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="/styles.css">
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+${head}<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -353,10 +353,79 @@ const cards = issues.map((is, idx) => `<li class="card" data-type="${is.type}">
   </ol>
 </li>`).join('\n');
 const nW = issues.filter((p) => p.type === 'weekly').length, nE = issues.length - nW;
+// ---- calendar data (top page) ----
+// 1記事 = 1件。日付は「この記事が載った号の発行日」(号の frontmatter `date`)。記事自身の `date` はニュースの日付として表示に使う。
+// 将来タグなどで絞り込む場合は、各要素にフィールドを足して assets/calendar.js の filters に条件を追加する。
+const calArticles = issues.flatMap((is) => is.articles.map((a, i) => ({
+  d: is.date, ad: a.date, type: is.type, issue: is.issue, it: is.title, no: i + 1, url: `/posts/${is.issue}/${a.slug}/`, t: a.title,
+})));
+const calJson = JSON.stringify({ articles: calArticles }).replace(/</g, '\\u003c');
+// カレンダーはビルド時に最新月を HTML で出しておき（初回のレイアウトシフトを防ぐ）、calendar.js が水和する。
+// グリッドは常に6行で出し、月を移動しても高さが変わらないようにする（assets/calendar.js の monthRows と同じ形）。
+const calCount = new Map();
+for (const a of calArticles) calCount.set(a.d, (calCount.get(a.d) || 0) + 1);
+const calLastMonth = [...calCount.keys()].sort().pop()?.slice(0, 7) || '';
+const calFirstMonth = [...calCount.keys()].sort()[0]?.slice(0, 7) || '';
+function calMonthRows(m) {
+  const [y, mo] = m.split('-').map(Number);
+  const startWd = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay();
+  const nDays = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  const latest = [...calCount.keys()].filter((d) => d.startsWith(m)).sort().pop();
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const day = i - startWd + 1;
+    if (day < 1 || day > nDays) { cells.push('<td></td>'); continue; }
+    const s = `${m}-${String(day).padStart(2, '0')}`;
+    const wd = i % 7, n = calCount.get(s) || 0;
+    const cls = ['day']; if (!n) cls.push('zero'); if (wd === 0 || day === 1) cls.push('rs'); if (wd === 6 || day === nDays) cls.push('re');
+    cells.push(`<td><button type="button" class="${cls.join(' ')}" data-date="${s}" aria-label="${mo}月${day}日（${'日月火水木金土'[wd]}）、記事${n}件" aria-pressed="false" tabindex="${s === latest ? 0 : -1}"><span class="dn">${day}</span><span class="cnt" aria-hidden="true">${n || ''}</span></button></td>`);
+  }
+  return Array.from({ length: 6 }, (_, r) => `<tr>${cells.slice(r * 7, r * 7 + 7).join('')}</tr>`).join('\n');
+}
+const calMonthTotal = calArticles.filter((a) => a.d.startsWith(calLastMonth)).length;
+const calendarHtml = `<div class="cal-layout" id="cal-layout">
+<section class="cal" id="cal" aria-labelledby="cal-h">
+  <h2 id="cal-h" class="visually-hidden">カレンダーで探す</h2>
+  <div class="cal-nav">
+    <button type="button" class="cal-step" data-step="-1" aria-label="前の月"${calLastMonth <= calFirstMonth ? ' disabled' : ''}><span aria-hidden="true">‹</span></button>
+    <p class="cal-month" id="cal-month" aria-live="polite">${calLastMonth ? `${+calLastMonth.slice(0, 4)}年${+calLastMonth.slice(5, 7)}月` : ''}<span class="visually-hidden">、記事${calMonthTotal}件</span></p>
+    <button type="button" class="cal-step" data-step="1" aria-label="次の月" disabled><span aria-hidden="true">›</span></button>
+    <div class="seg" role="group" aria-label="選び方">
+      <button type="button" data-mode="day" aria-pressed="true">日付</button><button type="button" data-mode="range" aria-pressed="false">期間</button>
+    </div>
+  </div>
+  <table class="cal-grid" aria-labelledby="cal-month">
+    <thead><tr>${[...'日月火水木金土'].map((w, i) => `<th scope="col"${i === 0 ? ' class="sun"' : i === 6 ? ' class="sat"' : ''}><abbr title="${w}曜日">${w}</abbr></th>`).join('')}</tr></thead>
+    <tbody>
+${calLastMonth ? calMonthRows(calLastMonth) : ''}
+    </tbody>
+  </table>
+  <div class="cal-range" id="cal-range" hidden>
+    <p class="cal-hint" id="cal-hint">開始日と終了日をタップしてください。</p>
+    <div class="cal-presets" role="group" aria-label="よく使う期間">
+      <button type="button" data-preset="this-week" aria-pressed="false">今週</button><button type="button" data-preset="this-month" aria-pressed="false">今月</button>
+    </div>
+  </div>
+</section>
+<section class="cal-results" id="cal-results" aria-labelledby="cal-results-h">
+  <div class="cal-results-head">
+    <h2 id="cal-results-h" tabindex="-1"></h2>
+    <button type="button" class="cal-clear" data-clear>絞り込みを解除</button>
+  </div>
+  <ul class="cal-list"></ul>
+</section>
+</div>
+<p class="visually-hidden" id="cal-status" role="status" aria-live="polite"></p>
+<script type="application/json" id="cal-data">${calJson}</script>
+<script src="/calendar.js" defer></script>`;
+// JS 無効ならカレンダーを出さない。絞り込み URL なら、描画前に一覧を隠して横並びにしておく（初回のシフト防止）。
+const calHead = `<noscript><style>.cal-layout{display:none!important}</style></noscript>
+<script>/[?&](date|from)=/.test(location.search)&&document.documentElement.classList.add('cal-f')</script>\n`;
 const indexBody = `<section class="hero-top">
 <h1>${esc(SITE_TITLE)}</h1>
 <p>${esc(SITE_DESC)}</p>
 </section>
+${calendarHtml}
 <div class="tabs" role="radiogroup" aria-label="号の種類で絞り込み">
   <input type="radio" name="f" id="f-all" checked><label for="f-all">すべて（${issues.length}）</label>
   <input type="radio" name="f" id="f-weekly"${nW ? '' : ' disabled'}><label for="f-weekly">週刊（${nW}）</label>
@@ -365,7 +434,7 @@ const indexBody = `<section class="hero-top">
 ${cards || '<li class="empty">まだ記事がありません。</li>'}
   </ul>
 </div>`;
-writePage('index.html', layout({ title: SITE_TITLE, desc: SITE_DESC, body: indexBody, wide: true }));
+writePage('index.html', layout({ title: SITE_TITLE, desc: SITE_DESC, body: indexBody, wide: true, head: calHead }));
 writePage('404.html', layout({ title: `ページが見つかりません | ${SITE_TITLE}`, desc: SITE_DESC, body: '<section class="hero-top"><h1>ページが見つかりません</h1><p><a href="/">トップへ戻る</a></p></section>' }));
 
 // ---- deploy manifest (Vercel MCP upload_file + create_deployment) ----
