@@ -35,3 +35,6 @@ dpl_Bws781irUKUzF4FRHGBHbqT4PrwS 2026-11-20-extra-ruby2shell 2026-11-20 08:24:18
 dpl_9DgyB5uVLnELdQSPBnj8TjCm2njW 2026-11-21-extra-riemann-claude 2026-11-21 08:37:50 JST
 dpl_DBnQEkX9awU6e1jymPLqhCkCuCFh docs-publish-procedure 2026-11-21 08:46:31 JST
 dpl_G51mc5wNoMtxp2q4V7qcEzog99Cz 2026-11-21 2026-11-21 09:32:21 JST
+dpl_DnvtbShAuybFQehFutL4NpRiVUdf 2026-12-02-extra-amazon-ergo 2026-12-02 08:17:51 JST
+dpl_BRTfC5tRnYcow6re8a9kUqF8pGBD 2026-12-03-extra-pqc-warning 2026-12-03 18:19:04 JST
+dpl_t31voiq2RNiUW8T6Ext2LgZbku8i 2026-12-05 2026-12-05 09:29:54 JST
