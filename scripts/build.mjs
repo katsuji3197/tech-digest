@@ -23,6 +23,7 @@ const DIST = path.join(ROOT, 'dist');
 const DEPLOY = path.join(ROOT, 'deploy');
 const SITE_TITLE = '週刊テックダイジェスト';
 const SITE_DESC = 'フロントエンドエンジニアのための週刊テックニュース（＋号外）。1トピック1記事でじっくり読む。';
+const SITE_URL = 'https://tech-digest-psi.vercel.app';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const warnings = [];
@@ -105,6 +106,29 @@ function fmtDate(d) {
   return `${+m[1]}年${+m[2]}月${+m[3]}日（${wd}）`;
 }
 const badge = (type) => type === 'extra' ? '<span class="badge extra">号外</span>' : '<span class="badge weekly">週刊</span>';
+
+function rfc822Jst(date, time, type) {
+  const m = String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '';
+  const y = +m[1], mo = +m[2], day = +m[3];
+  const tm = String(time || '').match(/^(\d{1,2}):(\d{2})$/);
+  const hh = tm ? +tm[1] : (type === 'extra' ? 18 : 9);
+  const mi = tm ? +tm[2] : (type === 'extra' ? 9 : 5);
+  const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(Date.UTC(y, mo - 1, day)).getUTCDay()];
+  const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][mo - 1];
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${wd}, ${pad(day)} ${mon} ${y} ${pad(hh)}:${pad(mi)}:00 +0900`;
+}
+
+// issues は新しい順。次の号 = より新しい号、前の号 = より古い号。リンク先は号のハブ。
+function issueNav(issues, idx) {
+  const newer = issues[idx - 1], older = issues[idx + 1];
+  if (!newer && !older) return '';
+  return `<nav class="issue-nav" aria-label="前後の号">
+  ${older ? `<a class="prev" href="/posts/${older.issue}/"><small>前の号</small>${esc(older.title)}</a>` : '<span></span>'}
+  ${newer ? `<a class="next" href="/posts/${newer.issue}/"><small>次の号</small>${esc(newer.title)}</a>` : '<span></span>'}
+</nav>`;
+}
 // CommonMark's emphasis rules often fail next to Japanese punctuation (e.g. **非推奨（deprecated）**に).
 // Convert **bold** to <strong> outside fenced code blocks / inline code before parsing.
 function cjkBold(md) {
@@ -126,6 +150,7 @@ function layout({ title, desc, body, ogImage, wide, head = '' }) {
 <meta property="og:description" content="${esc(desc)}">
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : ''}
 <meta name="robots" content="noindex">
+<link rel="alternate" type="application/rss+xml" title="${esc(SITE_TITLE)}" href="${SITE_URL}/feed.xml">
 <link rel="stylesheet" href="/styles.css">
 ${head}<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -280,7 +305,7 @@ for (const e of fs.readdirSync(POSTS, { withFileTypes: true })) {
 issues.sort((a, b) => (a.date === b.date ? (String(b.time || '').localeCompare(String(a.time || '')) || b.issue.localeCompare(a.issue)) : b.date.localeCompare(a.date)));
 
 // ---- article pages ----
-for (const is of issues) {
+issues.forEach((is, issueIdx) => {
   is.articles.forEach((a, i) => {
     const prev = is.articles[i - 1], next = is.articles[i + 1];
     const hero = `<figure class="hero">${imgTag({ src: a.cover, alt: '', decoding: 'async' })}${a.cover_caption ? `<figcaption>${makeMarked(is.issue).parseInline(a.cover_caption)}</figcaption>` : ''}</figure>`;
@@ -305,12 +330,13 @@ ${a.html}
   <h2 id="toc-h">${badge(is.type)}この号の記事</h2>
   <ol>${others}</ol>
   <p><a href="/posts/${is.issue}/">${esc(is.title)} の目次へ</a></p>
-</nav>`;
+</nav>
+${issueNav(issues, issueIdx)}`;
     const html = layout({ title: `${a.title} | ${SITE_TITLE}`, desc: a.teaser, body, ogImage: a.cover });
     checkImages(html, `${is.issue}/${a.slug}`);
     writePage(`posts/${is.issue}/${a.slug}/index.html`, html);
   });
-}
+});
 
 // ---- issue hub pages ----
 const articleCard = (is, a, i) => `<li class="acard">
@@ -323,7 +349,7 @@ const articleCard = (is, a, i) => `<li class="acard">
     </div>
   </a>
 </li>`;
-for (const is of issues) {
+issues.forEach((is, issueIdx) => {
   const body = `<nav class="crumbs" aria-label="パンくずリスト"><ol><li><a href="/">トップ</a></li><li class="crumb-issue" title="${esc(is.title)}" aria-current="page">${esc(is.title)}</li></ol></nav>
 <section class="hub-head ${is.type}">
   <div class="meta">${badge(is.type)}<time datetime="${esc(is.date)}">${fmtDate(is.date)}</time><span class="sep">·</span><span>${is.articles.length}本の記事</span></div>
@@ -332,11 +358,12 @@ for (const is of issues) {
 </section>
 <ul class="acards">
 ${is.articles.map((a, i) => articleCard(is, a, i)).join('\n')}
-</ul>`;
+</ul>
+${issueNav(issues, issueIdx)}`;
   const html = layout({ title: `${is.title} | ${SITE_TITLE}`, desc: is.summary, body, ogImage: is.cover, wide: true });
   checkImages(html, `${is.issue}/index`);
   writePage(`posts/${is.issue}/index.html`, html);
-}
+});
 
 // ---- top page ----
 const cards = issues.map((is, idx) => `<li class="card" data-type="${is.type}">
@@ -437,6 +464,36 @@ ${cards || '<li class="empty">まだ記事がありません。</li>'}
 writePage('index.html', layout({ title: SITE_TITLE, desc: SITE_DESC, body: indexBody, wide: true, head: calHead }));
 writePage('404.html', layout({ title: `ページが見つかりません | ${SITE_TITLE}`, desc: SITE_DESC, body: '<section class="hero-top"><h1>ページが見つかりません</h1><p><a href="/">トップへ戻る</a></p></section>' }));
 
+// ---- RSS 2.0 (all topic articles, newest issue first) ----
+const items = [];
+for (const is of issues) {
+  const pubDate = rfc822Jst(is.date, is.time, is.type);
+  for (const a of is.articles) {
+    const link = `${SITE_URL}/posts/${is.issue}/${a.slug}/`;
+    items.push(`    <item>
+      <title>${esc(a.title)}</title>
+      <link>${esc(link)}</link>
+      <guid isPermaLink="true">${esc(link)}</guid>
+      <pubDate>${pubDate}</pubDate>
+      <description>${esc(a.teaser)}</description>
+    </item>`);
+  }
+}
+const lastBuild = issues[0] ? rfc822Jst(issues[0].date, issues[0].time, issues[0].type) : '';
+const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>${esc(SITE_TITLE)}</title>
+    <link>${SITE_URL}/</link>
+    <description>${esc(SITE_DESC)}</description>
+    <language>ja</language>
+    ${lastBuild ? `<lastBuildDate>${lastBuild}</lastBuildDate>` : ''}
+${items.join('\n')}
+  </channel>
+</rss>
+`;
+writePage('feed.xml', feed);
+
 // ---- deploy manifest (Vercel MCP upload_file + create_deployment) ----
 rmrf(DEPLOY); fs.mkdirSync(path.join(DEPLOY, 'b64'), { recursive: true });
 const files = walk(DIST).map((rel) => {
@@ -449,7 +506,7 @@ fs.writeFileSync(path.join(DEPLOY, 'manifest.json'), JSON.stringify(files));
 const uniq = [...new Map(files.map((f) => [f.sha, f])).values()];
 fs.writeFileSync(path.join(DEPLOY, 'uploads.json'), JSON.stringify(uniq.map((f) => ({ sha: f.sha, size: f.size, b64: path.join(DEPLOY, 'b64', `${f.sha}.b64`), example: f.file })), null, 2));
 // URL list for verification
-const urls = ['/', ...issues.flatMap((is) => [`/posts/${is.issue}/`, ...is.articles.map((a) => `/posts/${is.issue}/${a.slug}/`)]), ...files.filter((f) => f.file.startsWith('images/')).map((f) => '/' + f.file)];
+const urls = ['/', '/feed.xml', ...issues.flatMap((is) => [`/posts/${is.issue}/`, ...is.articles.map((a) => `/posts/${is.issue}/${a.slug}/`)]), ...files.filter((f) => f.file.startsWith('images/')).map((f) => '/' + f.file)];
 fs.writeFileSync(path.join(DEPLOY, 'urls.txt'), urls.join('\n') + '\n');
 
 for (const is of issues) {
