@@ -43,3 +43,4 @@ dpl_5zxrmZ7RE1kumAUUu1ouCxnxfvys pr-2-calendar-view 2026-12-07 09:14:11 JST
 dpl_H3CNXY42wVKzPfQc4SnqA2VDJmYE 2026-12-08-extra-teamviewer-rce 2026-12-08 08:22:18 JST
 dpl_D3VNM6egj2Bc5CxcDwQn7BKhqAyM 2026-12-08-extra-hashicorp-ci-breach 2026-12-08 18:12:52 JST
 dpl_DP2sh5z8RJf53U78uqUmAEBexgm1 2026-12-09-extra-nano-banana-3 2026-12-09 08:27:30 JST
+dpl_49Y5qBJjhqGTjBSiSDUToYcwRXJo 2026-12-09-extra-nemesiis 2026-12-09 18:35:30 JST
