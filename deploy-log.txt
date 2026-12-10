@@ -44,3 +44,4 @@ dpl_H3CNXY42wVKzPfQc4SnqA2VDJmYE 2026-12-08-extra-teamviewer-rce 2026-12-08 08:2
 dpl_D3VNM6egj2Bc5CxcDwQn7BKhqAyM 2026-12-08-extra-hashicorp-ci-breach 2026-12-08 18:12:52 JST
 dpl_DP2sh5z8RJf53U78uqUmAEBexgm1 2026-12-09-extra-nano-banana-3 2026-12-09 08:27:30 JST
 dpl_49Y5qBJjhqGTjBSiSDUToYcwRXJo 2026-12-09-extra-nemesiis 2026-12-09 18:35:30 JST
+dpl_8bh422rdh9uj5XBCe5wp5qtxmv8B 2026-12-10-extra-nhn-techorus-breach 2026-12-10 18:21:01 JST
