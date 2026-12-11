@@ -151,6 +151,7 @@ function layout({ title, desc, body, ogImage, wide, head = '' }) {
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : ''}
 <meta name="robots" content="noindex">
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE_TITLE)}" href="${SITE_URL}/feed.xml">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/styles.css">
 ${head}<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -375,9 +376,9 @@ const cards = issues.map((is, idx) => `<li class="card" data-type="${is.type}">
       <p>${esc(is.summary)}</p>
     </div>
   </a>
-  <ol class="card-articles">
+  ${is.articles.length > 1 ? `<ol class="card-articles">
     ${is.articles.map((a) => `<li><a href="/posts/${is.issue}/${a.slug}/">${esc(a.title)}</a></li>`).join('\n    ')}
-  </ol>
+  </ol>` : ''}
 </li>`).join('\n');
 const nW = issues.filter((p) => p.type === 'weekly').length, nE = issues.length - nW;
 // ---- calendar data (top page) ----
@@ -452,6 +453,7 @@ const indexBody = `<section class="hero-top">
 <h1>${esc(SITE_TITLE)}</h1>
 <p>${esc(SITE_DESC)}</p>
 </section>
+<div class="home-grid">
 ${calendarHtml}
 <div class="tabs" role="radiogroup" aria-label="号の種類で絞り込み">
   <input type="radio" name="f" id="f-all" checked><label for="f-all">すべて（${issues.length}）</label>
@@ -460,6 +462,7 @@ ${calendarHtml}
   <ul class="cards">
 ${cards || '<li class="empty">まだ記事がありません。</li>'}
   </ul>
+</div>
 </div>`;
 writePage('index.html', layout({ title: SITE_TITLE, desc: SITE_DESC, body: indexBody, wide: true, head: calHead }));
 writePage('404.html', layout({ title: `ページが見つかりません | ${SITE_TITLE}`, desc: SITE_DESC, body: '<section class="hero-top"><h1>ページが見つかりません</h1><p><a href="/">トップへ戻る</a></p></section>' }));
