@@ -49,3 +49,4 @@ dpl_8bh422rdh9uj5XBCe5wp5qtxmv8B 2026-12-10-extra-nhn-techorus-breach 2026-12-11
 dpl_HNvbaUdZynaF59Hj4wivqmtLDNCm 2026-12-11-extra-hcp-terraform-suspended 2026-12-11 08:28:33 JST
 dpl_6N6zwzzJYhkpTWYeD7QqA8uMoyVj 2026-12-11-extra-iis-oob-zero-day 2026-12-11 18:18:49 JST
 dpl_6sBqsgcPoDKi7F7fkxkXaYRAEdbe 2026-12-12-extra-gpt-6-3 2026-12-12 08:17:28 JST
+dpl_36Ef2Dkv12YCLckkNpTpaYKSwRqa 2026-12-12 2026-12-12 09:33:29 JST
