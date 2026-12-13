@@ -137,7 +137,46 @@ function cjkBold(md) {
 }
 const textLen = (html) => html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
 
-function layout({ title, desc, body, ogImage, wide, head = '' }) {
+// ---- SEO helpers ----
+// サイト内パス（/images/... など）を絶対 URL にする。すでに http(s) ならそのまま。
+const absUrl = (p) => (!p ? '' : /^https?:\/\//i.test(p) ? p : SITE_URL + (p.startsWith('/') ? p : '/' + p));
+// JSON-LD は < を \u003c にして </script> などで script が壊れないようにする。
+const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
+const isoJst = (date, time, type) => {
+  const m = String(date).match(/^(\d{4}-\d{2}-\d{2})/);
+  if (!m) return '';
+  const tm = String(time || '').match(/^(\d{1,2}):(\d{2})$/);
+  const hh = tm ? +tm[1] : (type === 'extra' ? 18 : 9);
+  const mi = tm ? +tm[2] : (type === 'extra' ? 9 : 5);
+  return `${m[1]}T${String(hh).padStart(2, '0')}:${String(mi).padStart(2, '0')}:00+09:00`;
+};
+const org = () => ({ '@type': 'Organization', name: SITE_TITLE, url: `${SITE_URL}/` });
+const breadcrumbLd = (items) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })),
+});
+const xmlDate = (d) => (String(d).match(/^\d{4}-\d{2}-\d{2}/) || [''])[0];
+
+// canonicalPath: サイト内パス（'/' や '/posts/...'）。null なら canonical / og:url を出さない（404）。
+// noindex: true なら robots noindex を出す（404 のみ）。
+function layout({ title, desc, body, ogImage, wide, head = '', canonicalPath = null, ogType = 'website', noindex = false, jsonLdData = [] }) {
+  const pageUrl = canonicalPath ? SITE_URL + canonicalPath : '';
+  const image = absUrl(ogImage);
+  const seo = [
+    noindex ? '<meta name="robots" content="noindex">' : '',
+    pageUrl ? `<link rel="canonical" href="${esc(pageUrl)}">` : '',
+    `<meta property="og:type" content="${esc(ogType)}">`,
+    `<meta property="og:site_name" content="${esc(SITE_TITLE)}">`,
+    '<meta property="og:locale" content="ja_JP">',
+    pageUrl ? `<meta property="og:url" content="${esc(pageUrl)}">` : '',
+    image ? `<meta property="og:image" content="${esc(image)}">` : '',
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(desc)}">`,
+    image ? `<meta name="twitter:image" content="${esc(image)}">` : '',
+    ...jsonLdData.map(jsonLd),
+  ].filter(Boolean).join('\n');
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -148,8 +187,7 @@ function layout({ title, desc, body, ogImage, wide, head = '' }) {
 <meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : ''}
-<meta name="robots" content="noindex">
+${seo}
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE_TITLE)}" href="${SITE_URL}/feed.xml">
 <link rel="stylesheet" href="/styles.css">
 ${head}<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -332,7 +370,25 @@ ${a.html}
   <p><a href="/posts/${is.issue}/">${esc(is.title)} の目次へ</a></p>
 </nav>
 ${issueNav(issues, issueIdx)}`;
-    const html = layout({ title: `${a.title} | ${SITE_TITLE}`, desc: a.teaser, body, ogImage: a.cover });
+    const articlePath = `/posts/${is.issue}/${a.slug}/`;
+    const published = isoJst(is.date, is.time, is.type);
+    const articleLd = {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: a.title,
+      description: a.teaser,
+      ...(published ? { datePublished: published } : {}),
+      inLanguage: 'ja',
+      mainEntityOfPage: { '@type': 'WebPage', '@id': SITE_URL + articlePath },
+      ...(a.cover ? { image: [absUrl(a.cover)] } : {}),
+      author: org(),
+      publisher: org(),
+    };
+    const html = layout({
+      title: `${a.title} | ${SITE_TITLE}`, desc: a.teaser, body, ogImage: a.cover,
+      canonicalPath: articlePath, ogType: 'article',
+      jsonLdData: [articleLd, breadcrumbLd([['トップ', `${SITE_URL}/`], [is.title, `${SITE_URL}/posts/${is.issue}/`], [a.title, SITE_URL + articlePath]])],
+    });
     checkImages(html, `${is.issue}/${a.slug}`);
     writePage(`posts/${is.issue}/${a.slug}/index.html`, html);
   });
@@ -360,7 +416,27 @@ issues.forEach((is, issueIdx) => {
 ${is.articles.map((a, i) => articleCard(is, a, i)).join('\n')}
 </ul>
 ${issueNav(issues, issueIdx)}`;
-  const html = layout({ title: `${is.title} | ${SITE_TITLE}`, desc: is.summary, body, ogImage: is.cover, wide: true });
+  const hubPath = `/posts/${is.issue}/`;
+  const hubUrl = SITE_URL + hubPath;
+  const collectionLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: is.title,
+    description: is.summary,
+    url: hubUrl,
+    inLanguage: 'ja',
+    isPartOf: { '@type': 'WebSite', name: SITE_TITLE, url: `${SITE_URL}/` },
+    ...(isoJst(is.date, is.time, is.type) ? { datePublished: isoJst(is.date, is.time, is.type) } : {}),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: is.articles.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.title, url: `${SITE_URL}/posts/${is.issue}/${a.slug}/` })),
+    },
+  };
+  const html = layout({
+    title: `${is.title} | ${SITE_TITLE}`, desc: is.summary, body, ogImage: is.cover, wide: true,
+    canonicalPath: hubPath,
+    jsonLdData: [collectionLd, breadcrumbLd([['トップ', `${SITE_URL}/`], [is.title, hubUrl]])],
+  });
   checkImages(html, `${is.issue}/index`);
   writePage(`posts/${is.issue}/index.html`, html);
 });
@@ -461,8 +537,9 @@ ${calendarHtml}
 ${cards || '<li class="empty">まだ記事がありません。</li>'}
   </ul>
 </div>`;
-writePage('index.html', layout({ title: SITE_TITLE, desc: SITE_DESC, body: indexBody, wide: true, head: calHead }));
-writePage('404.html', layout({ title: `ページが見つかりません | ${SITE_TITLE}`, desc: SITE_DESC, body: '<section class="hero-top"><h1>ページが見つかりません</h1><p><a href="/">トップへ戻る</a></p></section>' }));
+const websiteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_TITLE, url: `${SITE_URL}/`, description: SITE_DESC, inLanguage: 'ja' };
+writePage('index.html', layout({ title: SITE_TITLE, desc: SITE_DESC, body: indexBody, wide: true, head: calHead, canonicalPath: '/', ogImage: issues[0]?.cover || '', jsonLdData: [websiteLd] }));
+writePage('404.html', layout({ title: `ページが見つかりません | ${SITE_TITLE}`, desc: SITE_DESC, body: '<section class="hero-top"><h1>ページが見つかりません</h1><p><a href="/">トップへ戻る</a></p></section>', noindex: true }));
 
 // ---- RSS 2.0 (all topic articles, newest issue first) ----
 const items = [];
@@ -494,6 +571,22 @@ ${items.join('\n')}
 `;
 writePage('feed.xml', feed);
 
+// ---- sitemap.xml / robots.txt ----
+const sitemapEntries = [
+  ['/', xmlDate(issues[0]?.date)],
+  ...issues.flatMap((is) => [
+    [`/posts/${is.issue}/`, xmlDate(is.date)],
+    ...is.articles.map((a) => [`/posts/${is.issue}/${a.slug}/`, xmlDate(a.date) || xmlDate(is.date)]),
+  ]),
+];
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries.map(([p, lm]) => `  <url>\n    <loc>${esc(SITE_URL + p)}</loc>${lm ? `\n    <lastmod>${lm}</lastmod>` : ''}\n  </url>`).join('\n')}
+</urlset>
+`;
+writePage('sitemap.xml', sitemap);
+writePage('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+
 // ---- deploy manifest (Vercel MCP upload_file + create_deployment) ----
 rmrf(DEPLOY); fs.mkdirSync(path.join(DEPLOY, 'b64'), { recursive: true });
 const files = walk(DIST).map((rel) => {
@@ -506,7 +599,7 @@ fs.writeFileSync(path.join(DEPLOY, 'manifest.json'), JSON.stringify(files));
 const uniq = [...new Map(files.map((f) => [f.sha, f])).values()];
 fs.writeFileSync(path.join(DEPLOY, 'uploads.json'), JSON.stringify(uniq.map((f) => ({ sha: f.sha, size: f.size, b64: path.join(DEPLOY, 'b64', `${f.sha}.b64`), example: f.file })), null, 2));
 // URL list for verification
-const urls = ['/', '/feed.xml', ...issues.flatMap((is) => [`/posts/${is.issue}/`, ...is.articles.map((a) => `/posts/${is.issue}/${a.slug}/`)]), ...files.filter((f) => f.file.startsWith('images/')).map((f) => '/' + f.file)];
+const urls = ['/', '/feed.xml', '/sitemap.xml', '/robots.txt', ...issues.flatMap((is) => [`/posts/${is.issue}/`, ...is.articles.map((a) => `/posts/${is.issue}/${a.slug}/`)]), ...files.filter((f) => f.file.startsWith('images/')).map((f) => '/' + f.file)];
 fs.writeFileSync(path.join(DEPLOY, 'urls.txt'), urls.join('\n') + '\n');
 
 for (const is of issues) {
