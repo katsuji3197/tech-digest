@@ -45,3 +45,4 @@
 - 2026-12-11: 【号外】IIS に新たなゼロデイ（CVE-2026-105519）、Microsoft が帯域外の緊急更新――NemesIIS を直したサーバーも再度更新と再起動を
 - 2026-12-12: 【号外】OpenAI が GPT-6.3 Astra を公開――API 料金は据え置きで ChatGPT の利用枠3倍、音声と動画を直接理解し、最長24時間粘る「Persistent モード」も
 - 2026-12-13: 【号外】OpenAI が abc 予想と拡張リーマン予想の「証明」を公開――AI 製の論文12本、Anthropic 側の発表から5日で
+- 2026-12-14: 【号外】Azure Storage が世界37リージョンで障害――VM・SQL・Key Vault・Web Apps に波及、Japan East／West も警告。原因はホストエージェントの不具合か
