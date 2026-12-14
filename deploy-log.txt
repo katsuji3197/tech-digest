@@ -51,3 +51,4 @@ dpl_6N6zwzzJYhkpTWYeD7QqA8uMoyVj 2026-12-11-extra-iis-oob-zero-day 2026-12-11 18
 dpl_6sBqsgcPoDKi7F7fkxkXaYRAEdbe 2026-12-12-extra-gpt-6-3 2026-12-12 08:17:28 JST
 dpl_36Ef2Dkv12YCLckkNpTpaYKSwRqa 2026-12-12 2026-12-12 09:33:29 JST
 dpl_5hG9cTgGxnZRJT3fgd6FdeU5uC29 2026-12-13-extra-openai-abc-riemann 2026-12-13 08:26:52 JST
+dpl_8tanAdrrHAnaQmjjaruFPaSpSu8B 2026-12-14-extra-azure-storage-outage 2026-12-14 08:24:08 JST
