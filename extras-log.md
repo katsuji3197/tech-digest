@@ -56,3 +56,5 @@
 - 2026-12-19: 【号外】Google が「Gemini Helium」を一般公開――世代番号を廃止し、出力トークン40%超削減で Hydrogen を置き換え
 - 2026-12-19: 【号外】Anthropic が独自プログラミング言語「Rattle」を公開――Rust 風構文で AI 生成コードを機械語まで数学的に検証
 - 2026-12-19: 【号外】Meta がローカル実行向けオープンモデル「Muse Glimmer 1.5」を公開――32GB の Mac で動く 30B、Terminal-Bench で Claude Haiku 5.5 超え
+- 2026-12-20: 【号外】Million.js・React Scan 作者が TypeScript 向け形式検証ツール「TLA-ts」を公開――Java 不要・TLC の2倍速で OSS から1,000件超のバグを発見
+- 2026-12-20: 【号外】Fork PR を開くだけで CI と Vercel・Netlify プレビュービルドの秘密鍵を狙う攻撃――gemini-cli・Supabase・MUI・tRPC など11リポジトリが標的に
