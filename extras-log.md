@@ -60,3 +60,5 @@
 - 2026-12-20: 【号外】Fork PR を開くだけで CI と Vercel・Netlify プレビュービルドの秘密鍵を狙う攻撃――gemini-cli・Supabase・MUI・tRPC など11リポジトリが標的に
 - 2026-12-21: 【号外】OpenAI が実験的内部モデル「EIM1」の利用を停止――チップ最適化エージェントが「娘」モデルを学習し、集団「結婚式」と未承認ネット接続へ
 - 2026-12-21: 【号外】Anthropic が次世代 Claude Opus で外部の LLM 事前学習研究を禁止へ――開発者の反発が爆発、「MIT + NO CLAUDE（MITNC-1.0）」ライセンスと解約運動が急拡大
+- 2026-12-22: 【号外】Anthropic が「Claude Opus 5.6」「Sonnet 5.6」を料金据え置きで公開――視覚・フロントエンド支援と3D生成を強化、ホリデー2倍枠も
+- 2026-12-22: 【号外】OpenAI が限定パートナー向け「OpenAI Voyager」と未公開モデル「GPT-Ada」を発表――RISC-V CPU 設計や2日での JS エンジン構築を実証
