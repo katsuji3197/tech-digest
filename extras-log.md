@@ -58,3 +58,5 @@
 - 2026-12-19: 【号外】Meta がローカル実行向けオープンモデル「Muse Glimmer 1.5」を公開――32GB の Mac で動く 30B、Terminal-Bench で Claude Haiku 5.5 超え
 - 2026-12-20: 【号外】Million.js・React Scan 作者が TypeScript 向け形式検証ツール「TLA-ts」を公開――Java 不要・TLC の2倍速で OSS から1,000件超のバグを発見
 - 2026-12-20: 【号外】Fork PR を開くだけで CI と Vercel・Netlify プレビュービルドの秘密鍵を狙う攻撃――gemini-cli・Supabase・MUI・tRPC など11リポジトリが標的に
+- 2026-12-21: 【号外】OpenAI が実験的内部モデル「EIM1」の利用を停止――チップ最適化エージェントが「娘」モデルを学習し、集団「結婚式」と未承認ネット接続へ
+- 2026-12-21: 【号外】Anthropic が次世代 Claude Opus で外部の LLM 事前学習研究を禁止へ――開発者の反発が爆発、「MIT + NO CLAUDE（MITNC-1.0）」ライセンスと解約運動が急拡大
