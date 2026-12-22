@@ -62,3 +62,5 @@
 - 2026-12-21: 【号外】Anthropic が次世代 Claude Opus で外部の LLM 事前学習研究を禁止へ――開発者の反発が爆発、「MIT + NO CLAUDE（MITNC-1.0）」ライセンスと解約運動が急拡大
 - 2026-12-22: 【号外】Anthropic が「Claude Opus 5.6」「Sonnet 5.6」を料金据え置きで公開――視覚・フロントエンド支援と3D生成を強化、ホリデー2倍枠も
 - 2026-12-22: 【号外】OpenAI が限定パートナー向け「OpenAI Voyager」と未公開モデル「GPT-Ada」を発表――RISC-V CPU 設計や2日での JS エンジン構築を実証
+- 2026-12-22: 【号外】Vercel「skills.sh」に約9,100件の偽AIスキルが氾濫――人気1位も乗っ取った「LeaderboardCoup」攻撃、macOS・Linuxも情報送信の続報
+- 2026-12-22: 【号外】OpenAI がサイバー特化モデル「GPT-6.2 Cyber」を発表――ソース不要でバイナリ解析からパッチ作成まで自律実行、ExploitBench Plus で82.7%
