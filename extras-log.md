@@ -64,3 +64,5 @@
 - 2026-12-22: 【号外】OpenAI が限定パートナー向け「OpenAI Voyager」と未公開モデル「GPT-Ada」を発表――RISC-V CPU 設計や2日での JS エンジン構築を実証
 - 2026-12-22: 【号外】Vercel「skills.sh」に約9,100件の偽AIスキルが氾濫――人気1位も乗っ取った「LeaderboardCoup」攻撃、macOS・Linuxも情報送信の続報
 - 2026-12-22: 【号外】OpenAI がサイバー特化モデル「GPT-6.2 Cyber」を発表――ソース不要でバイナリ解析からパッチ作成まで自律実行、ExploitBench Plus で82.7%
+- 2026-12-23: 【号外】React が Rust 製「Oxc React Compiler」を公式 React Compiler として採用へ――Babel 版比 12〜16 倍高速、babel-plugin-react-compiler@2.0.0 で移行
+- 2026-12-23: 【号外】W3C が Nu HTML Checker の認証不要 RCE（GHSA-h42g-x9f9-rgvr、CVSS 9.8）経由で不正侵入被害――32時間潜伏、パスワードハッシュや社内メールが流出の恐れ
