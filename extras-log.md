@@ -66,3 +66,5 @@
 - 2026-12-22: 【号外】OpenAI がサイバー特化モデル「GPT-6.2 Cyber」を発表――ソース不要でバイナリ解析からパッチ作成まで自律実行、ExploitBench Plus で82.7%
 - 2026-12-23: 【号外】React が Rust 製「Oxc React Compiler」を公式 React Compiler として採用へ――Babel 版比 12〜16 倍高速、babel-plugin-react-compiler@2.0.0 で移行
 - 2026-12-23: 【号外】W3C が Nu HTML Checker の認証不要 RCE（GHSA-h42g-x9f9-rgvr、CVSS 9.8）経由で不正侵入被害――32時間潜伏、パスワードハッシュや社内メールが流出の恐れ
+- 2026-12-25: 【号外】Debian 向け「anacron」に2025年12月から root 実行バックドア（CVE-2026-159651）――Google 研究者が発見、Ubuntu 26.10 にも標準搭載
+- 2026-12-25: 【号外】マイナポータル連携システムに不正アクセス――マイナンバー約9,000人分・口座番号約1.1万人分を含む約30万人分の個人情報が漏えいの恐れ
