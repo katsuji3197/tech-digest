@@ -54,3 +54,11 @@ dpl_5hG9cTgGxnZRJT3fgd6FdeU5uC29 2026-12-13-extra-openai-abc-riemann 2026-12-13 
 dpl_8tanAdrrHAnaQmjjaruFPaSpSu8B 2026-12-14-extra-azure-storage-outage 2026-12-14 08:24:08 JST
 dpl_2jg2FDj7YhrAe4aWscUW7RCAAY55 2026-12-15-extra-vite-rce-skydive 2026-12-15 08:20:53 JST
 dpl_AoLky8R51r1KJcKfdvFdmU5rgA7C 2026-12-15-extra-sakana-code 2026-12-15 18:33:27 JST
+dpl_EjL42LZp5sC6pvwpP1DSnwCRvKTN 2026-12-21-extra-openai-eim1-and-anthropic-mitnc 2026-12-21 18:24:59 JST
+dpl_fX6QR73gKMTyjmPKmmwBjWwaudzQ 2026-12-22-extra-claude-5-6-and-openai-voyager 2026-12-22 08:21:17 JST
+dpl_FBXrVQq93HDBuRLX3tBY4Vre4SPX 2026-12-22-extra-skills-sh-and-gpt-6-2-cyber 2026-12-22 18:18:27 JST
+dpl_qcnYZH5cewdiP97Vj9D5c312RDcM 2026-12-25-extra-anacron-backdoor-and-mynaportal 2026-12-25 18:15:44 JST
+dpl_5neEH8pEpzJbkdjYLp4HwLijHBLN 2026-12-30-extra-google-gemini-code-theft 2026-12-30 08:21:21 JST
+dpl_FL7KJeY3RPa5ko7KfVpCTH87NoCz 2026-12-31-extra-anomaly-blood 2026-12-31 08:20:32 JST
+dpl_AiFhauDUoNe23S7HQ75UTTaZo1o4 2027-01-01-extra-codex-git-diff-leak 2027-01-01 08:16:00 JST
+dpl_ApvLu2qC356QR2hQf61hCdewd9kj 2027-01-01-extra-grok-5-beta 2027-01-01-extra-river-1-base 2027-01-01 18:21:14 JST
